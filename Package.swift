@@ -6,11 +6,11 @@ import PackageDescription
 let package = Package(
     name: "SwiftGitX",
     platforms: [
-        .macOS(.v10_15),
+//        .macOS(.v10_15),
         .iOS(.v13),
-        .tvOS(.v13),
-        .visionOS(.v1),
-        .watchOS(.v6)
+//        .tvOS(.v13),
+//        .visionOS(.v1),
+//        .watchOS(.v6)
     ],
     products: [
         // Products define the executables and libraries a package produces, making them visible to other packages.
@@ -20,14 +20,18 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(url: "https://github.com/ibrahimcetin/libgit2.git", .upToNextMajor(from: "1.9.2"))
+        // .package(url: "https://github.com/ibrahimcetin/libgit2.git", .upToNextMajor(from: "1.9.2")),
+        .package(path: "../xcframework3rd"),
     ],
     targets: [
         // Targets are the basic building blocks of a package, defining a module or a test suite.
         // Targets can depend on other targets in this package and products from dependencies.
         .target(
             name: "SwiftGitX",
-            dependencies: ["libgit2"]
+            dependencies: [
+                // "libgit2",
+                .product(name: "libgit2", package: "xcframework3rd"),
+            ]
         ),
         .testTarget(
             name: "SwiftGitXTests",
