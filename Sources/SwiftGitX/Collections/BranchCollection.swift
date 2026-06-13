@@ -181,7 +181,7 @@ public struct BranchCollection: Sequence, Sendable {
     public func delete(_ branch: Branch) throws(SwiftGitXError) {
         let branchPointer = try ReferenceFactory.lookupBranchPointer(
             name: branch.name,
-            type: BranchType.local.raw,
+            type: branch.type.raw,
             repositoryPointer: repositoryPointer
         )
         defer { git_reference_free(branchPointer) }

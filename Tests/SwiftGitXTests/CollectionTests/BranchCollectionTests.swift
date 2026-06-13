@@ -406,6 +406,28 @@ final class BranchRemoteTests: SwiftGitXTest {
         let originMain = try repository.branch.get(named: "origin/main", type: .remote)
         #expect(remoteBranches.contains(originMain))
     }
+
+    @Test("Delete remote-tracking branch reference")
+    func branchDeleteRemoteTracking() async throws {
+        // 源仓库：提交一次，作为克隆来源（本地 clone，无需网络）
+        let sourceDirectory = mockDirectory(suffix: "-source")
+        let sourceRepository = try Repository.create(at: sourceDirectory)
+        try sourceRepository.mockCommit()
+        let branchName = try sourceRepository.branch.current.name
+
+        // 克隆产生 refs/remotes/origin/<branchName>
+        let directory = mockDirectory()
+        let repository = try await Repository.clone(from: sourceDirectory, to: directory)
+
+        let remoteBranch = try repository.branch.get(named: "origin/\(branchName)", type: .remote)
+        #expect(remoteBranch.type == .remote)
+
+        try repository.branch.delete(remoteBranch)
+
+        #expect(repository.branch["origin/\(branchName)", type: .remote] == nil)
+        // 本地分支不受影响
+        #expect(repository.branch[branchName, type: .local] != nil)
+    }
 }
 
 // MARK: - Error Cases
